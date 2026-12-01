@@ -7,16 +7,15 @@ Quy tắc chung: xem `assistant/memory/CLAUDE.md` (bản gốc, tầng 0); dư�
 
 ## Nơi chạy
 - Dev: VM 220 `/data/projects/n8n` – https://dev-lab.tail57f8f9.ts.net:8448 (`dev-switch n8n`).
-- Prod: <VM 230 `/srv/n8n` | VM 200 `/opt/…`> – <URL>. Deploy: tag `v*` → `deploy.sh` (skill `release`).
+- Prod: VM 230 `/srv/n8n` – https://apps-prod.tail57f8f9.ts.net:8448 (← 127.0.0.1:8083). Deploy: tag `v*` → `deploy.sh` (skill `release`).
 
 ## Stack
-- n8n (image ghim phiên bản) + Postgres (DB `n8n`, thêm DB `secretary` cho thư ký – user riêng). Compose project `n8n`; service `app`, `postgres`, `redis`.
+- n8n (image ghim phiên bản) + Postgres (DB `n8n`, thêm DB `secretary` cho thư ký – user riêng). Compose project `n8n`; service `n8n`, `postgres` (thợ dựng chỉnh lại mục này + lệnh dưới).
 
 ## Lệnh hay dùng (dev)
 ```bash
 docker compose up -d --wait            # bật (hoặc dev-switch n8n)
-docker compose exec app php artisan test
-docker compose exec app php artisan migrate
+docker compose logs -f n8n
 ```
 
 ## Ngoại lệ so với tầng 0
