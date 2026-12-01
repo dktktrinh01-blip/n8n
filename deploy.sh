@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # deploy.sh n8n (khuôn chung hạ tầng v2, D4). Chạy trên VM 230 trong /srv/n8n:  ./deploy.sh vYYYY.MM.DD-N
-# Kéo code bằng user deploy-* (chỉ đọc) → chỉ nhận tag nằm trên main → tạo network secretary-db → pull image ghim → up → kiểm /healthz → ghi log.
+# Kéo code bằng user deploy-* (chỉ đọc) → chỉ nhận tag nằm trên main → tạo network secretary-db + apps-api → pull image ghim → up → kiểm /healthz → ghi log.
 # Lùi bản: ./deploy.sh <tag-truoc>  (n8n tự migrate DB khi khởi động – lùi bản lớn có thể cần khôi phục backup, báo anh).
 main() {
   set -Eeuo pipefail
@@ -31,6 +31,10 @@ main() {
   if ! docker network inspect secretary-db >/dev/null 2>&1; then
     say "Tạo network secretary-db (internal)"
     docker network create --internal secretary-db >/dev/null
+  fi
+  if ! docker network inspect apps-api >/dev/null 2>&1; then
+    say "Tạo network apps-api (n8n gọi Data API clinic-admin / tools-hub)"
+    docker network create apps-api >/dev/null
   fi
 
   say "Kéo image (bản ghim trong compose.yml)"

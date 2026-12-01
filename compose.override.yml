@@ -8,3 +8,11 @@ services:
       N8N_HOST: dev-lab.tail57f8f9.ts.net
       WEBHOOK_URL: https://dev-lab.tail57f8f9.ts.net:8448/
       N8N_EDITOR_BASE_URL: https://dev-lab.tail57f8f9.ts.net:8448/
+    networks:
+      default: {}
+      apps-api: {}                       # giống prod; dev: docker network create apps-api (1 lần / máy)
+
+networks:
+  apps-api:
+    name: apps-api
+    external: true

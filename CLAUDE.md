@@ -14,7 +14,7 @@ Quy tắc chung: xem `assistant/memory/CLAUDE.md` (bản gốc, tầng 0); dư�
 - Cổng: dev `127.0.0.1:8048`, prod `127.0.0.1:8083` → 5678; tailnet `:8448`. Network ngoài `secretary-db` (internal, alias `pg-n8n`) cho Tools Hub.
 - DB `n8n` (user `n8n`), DB `secretary` (chủ `secretary_app`, chỉ đọc `secretary_ro`); tạo bằng `postgres/init/` khi volume mới.
 - Bí mật: `.env` (mẫu `.env.example`). Backup: `scripts/backup-n8n.sh` (runbook `docs/runbooks/backup-restore.md`).
-- Workflow JSON: `workflows/` (import/export xem `workflows/README.md`).
+- Workflow JSON: `workflows/` (import/export/publish + credential xem `workflows/README.md`). Data API: network ngoài `apps-api` (ADR-002).
 
 ## Lệnh hay dùng (dev)
 ```bash
@@ -33,5 +33,6 @@ BACKUP_DIR=/tmp/n8n-bk NAS_DIR=/tmp/n8n-nas scripts/backup-n8n.sh
 - Tổng quan: `docs/overview/` · Quyết định: `docs/decisions/` · Runbook: `docs/runbooks/` · Nhật ký: `docs/journal/YYYY-MM.md`.
 
 ## Status (5 mục gần nhất – cũ chuyển `docs/archive/status.md`)
+- 2026-12-01 – hàm chung `data.get`/`data.post` + MCP `/mcp/thu-ky` (5 tool), n8n join `apps-api`, ADR-002; thử dev: import/publish OK, gọi tools-hub dev ra 401 đúng (token giả) – nhánh `claude/20261201-secretary-subworkflows`. Chờ: token thật, pha Google (mục 2–5, 7)
 - 2026-12-01 – dựng stack n8n + Postgres (DB n8n, secretary), deploy.sh, backup, ADR-001; đã thử trên VM 220 (thợ Code, PR nhánh `claude/20261201-n8n-stack`)
 - 2026-12-01 – tạo repo từ `infra/conventions/template/` (phiên hạ tầng, lô tổng quản) – khung trống, chờ thợ dựng
