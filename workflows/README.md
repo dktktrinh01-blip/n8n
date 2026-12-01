@@ -20,8 +20,9 @@ Tên file: `<slug-tieng-anh>.json` (kebab-case), 1 workflow / file. Id workflow 
   - đọc: clinic-admin `tasks`, `documents`, `recipients` · tools-hub `tasks`, `schedule`, `availability`, `settings` (+ tham số được phép từng tài nguyên).
   - ghi: clinic-admin `tasks.ack|done|snooze` · tools-hub `tasks.create|ack|done|snooze` (+ trường được phép). `summaries` (chỉ clinic-manager đẩy) KHÔNG có.
   - trường `by` = **email người bấm** (ADR-003). clinic-admin BẮT BUỘC và chỉ nhận người nhận / người giao / Chủ (thiếu → 422, khác → 403 `not_assignee`).
-    `tasks.ack|done|snooze` (clinic-admin + tools-hub) thiếu `by` → `data.post` tự điền email Chủ từ biến môi trường `SECRETARY_OWNER_EMAIL`
-    (compose → `.env`); chưa đặt biến → 422 cục bộ. clinic-admin: `by` không phải email → 422 cục bộ.
+    `tasks.ack|done|snooze` (clinic-admin + tools-hub) thiếu `by` → `data.post` tự điền email Chủ từ node **"Cấu hình"**
+    (Set đầu `data.post`, trường `owner_email` – chỗ duy nhất; đổi = sửa qua PR + import/publish lại); trống → 422 cục bộ.
+    Không dùng `$env` (n8n giữ chặn mặc định). clinic-admin: `by` không phải email → 422 cục bộ.
 - Trả về: `{ ok, http, nguon, tai_nguyen|lenh, data, meta, loi, chi_tiet, nhat_ky: { luc, ms, ben_goi, url } }`.
   401 = token sai/thu hồi · 403 = thiếu scope · 404/409/422 = lỗi từ API (kèm `chi_tiet.message/errors`) ·
   422 cục bộ = bị chặn bởi danh sách trắng (không gọi API) · `http: 0` = không nối được.
@@ -40,7 +41,6 @@ Tên file: `<slug-tieng-anh>.json` (kebab-case), 1 workflow / file. Id workflow 
 Sai bearer → n8n trả 403. URL cho CT 231: `https://apps-prod.tail57f8f9.ts.net:8448/mcp/thu-ky` (tailnet, không qua Cloudflare).
 
 ## Cài lần đầu (dev hoặc prod) – thứ tự
-0) `.env` có `SECRETARY_OWNER_EMAIL=<email Chủ>` (ADR-003; compose đã đặt `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` để workflow đọc được biến này).
 ```bash
 docker network inspect apps-api >/dev/null 2>&1 || docker network create apps-api   # prod: deploy.sh tự làm
 docker compose cp workflows/. n8n:/tmp/wf/

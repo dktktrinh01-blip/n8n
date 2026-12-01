@@ -27,11 +27,6 @@ services:
       N8N_RUNNERS_ENABLED: "true"
       EXECUTIONS_DATA_PRUNE: "true"
       EXECUTIONS_DATA_MAX_AGE: 336       # giờ (14 ngày)
-      # Email Chủ – data.post tự điền `by` cho clinic-admin tasks.ack|done|snooze khi thiếu (ADR-003). Trống = 422 cục bộ.
-      SECRETARY_OWNER_EMAIL: ${SECRETARY_OWNER_EMAIL:-}
-      # n8n 2.x chặn $env mặc định và KHÔNG có danh sách cho phép từng biến → mở để đọc SECRETARY_OWNER_EMAIL (ADR-003).
-      # Workflow trong repo chỉ đọc đúng $env.SECRETARY_OWNER_EMAIL; review PR chặn mọi $env khác.
-      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
       # N8N_HOST / WEBHOOK_URL / N8N_EDITOR_BASE_URL: đặt trong compose.override.yml (dev) / compose.prod.yml (prod)
     volumes:
       - n8n_data:/home/node/.n8n
