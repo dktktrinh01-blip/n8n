@@ -40,7 +40,7 @@ for db in "${DBS[@]}"; do
   docker compose exec -T postgres pg_restore -l < "$f" >/dev/null
   prune "$BACKUP_DIR" "$db" "$KEEP"
   if (( nas_ok )); then
-    cp -p "$f" "$f.sha256" "$NAS_DIR/"
+    cp --preserve=timestamps "$f" "$f.sha256" "$NAS_DIR/"   # NFS Synology: không giữ được chủ sở hữu
     (cd "$NAS_DIR" && sha256sum -c --quiet "$(basename "$f").sha256")
     say "Chép NAS: $NAS_DIR/$(basename "$f")"
     prune "$NAS_DIR" "$db" "$NAS_KEEP"
