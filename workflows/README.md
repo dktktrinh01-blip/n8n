@@ -19,6 +19,9 @@ Tên file: `<slug-tieng-anh>.json` (kebab-case), 1 workflow / file. Id workflow 
 - Danh sách trắng theo `infra/conventions/DATA-API.md` (node Code "Kiểm danh sách trắng" – thêm nguồn/tài nguyên/lệnh = thêm 1 dòng ở đó + cập nhật DATA-API.md):
   - đọc: clinic-admin `tasks`, `documents`, `recipients` · tools-hub `tasks`, `schedule`, `availability`, `settings` (+ tham số được phép từng tài nguyên).
   - ghi: clinic-admin `tasks.ack|done|snooze` · tools-hub `tasks.create|ack|done|snooze` (+ trường được phép). `summaries` (chỉ clinic-manager đẩy) KHÔNG có.
+  - trường `by` = **email người bấm** (ADR-003). clinic-admin BẮT BUỘC và chỉ nhận người nhận / người giao / Chủ (thiếu → 422, khác → 403 `not_assignee`).
+    `tasks.ack|done|snooze` (clinic-admin + tools-hub) thiếu `by` → `data.post` tự điền email Chủ từ biến môi trường `SECRETARY_OWNER_EMAIL`
+    (compose → `.env`); chưa đặt biến → 422 cục bộ. clinic-admin: `by` không phải email → 422 cục bộ.
 - Trả về: `{ ok, http, nguon, tai_nguyen|lenh, data, meta, loi, chi_tiet, nhat_ky: { luc, ms, ben_goi, url } }`.
   401 = token sai/thu hồi · 403 = thiếu scope · 404/409/422 = lỗi từ API (kèm `chi_tiet.message/errors`) ·
   422 cục bộ = bị chặn bởi danh sách trắng (không gọi API) · `http: 0` = không nối được.
@@ -31,12 +34,13 @@ Tên file: `<slug-tieng-anh>.json` (kebab-case), 1 workflow / file. Id workflow 
 |---|---|---|
 | `lay_viec_den_han` | `data.get(nguon, tasks, {due:1})` | `nguon` |
 | `tao_viec` | `data.post(tools-hub, tasks.create, …)` | `tieu_de`*, `ghi_chu`, `han` (ISO 8601), `uu_tien` (`thuong`/`khan`) |
-| `xac_nhan_viec` | `data.post(nguon, tasks.<hanh_dong>, {code, minutes})` | `nguon`, `hanh_dong` (ack/done/snooze), `ma`, `phut` |
+| `xac_nhan_viec` | `data.post(nguon, tasks.<hanh_dong>, {code, minutes, by})` | `nguon`, `hanh_dong` (ack/done/snooze), `ma`, `phut`, `nguoi_bam` (email; trống = Chủ) |
 | `lay_giay_to_sap_het_han` | `data.get(clinic-admin, documents, {expiring_within})` | `so_ngay` (mặc định 30) |
 | `lay_lich_anh` | `data.get(tools-hub, schedule, {from,to})` | `tu_ngay`, `den_ngay` (trống = hôm nay → +6) |
 Sai bearer → n8n trả 403. URL cho CT 231: `https://apps-prod.tail57f8f9.ts.net:8448/mcp/thu-ky` (tailnet, không qua Cloudflare).
 
 ## Cài lần đầu (dev hoặc prod) – thứ tự
+0) `.env` có `SECRETARY_OWNER_EMAIL=<email Chủ>` (ADR-003; compose đã đặt `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` để workflow đọc được biến này).
 ```bash
 docker network inspect apps-api >/dev/null 2>&1 || docker network create apps-api   # prod: deploy.sh tự làm
 docker compose cp workflows/. n8n:/tmp/wf/

@@ -33,6 +33,7 @@ BACKUP_DIR=/tmp/n8n-bk NAS_DIR=/tmp/n8n-nas scripts/backup-n8n.sh
 - Tổng quan: `docs/overview/` · Quyết định: `docs/decisions/` · Runbook: `docs/runbooks/` · Nhật ký: `docs/journal/YYYY-MM.md`.
 
 ## Status (5 mục gần nhất – cũ chuyển `docs/archive/status.md`)
+- 2026-12-01 – `by` = email người bấm: `data.post` tự điền email Chủ (`SECRETARY_OWNER_EMAIL`, `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`), MCP `xac_nhan_viec` thêm `nguoi_bam`, ADR-003; thử dev: body có `by` đúng – nhánh `claude/20261201-by-owner`. Prod cần thêm biến vào `.env` + import/publish lại
 - 2026-12-01 – hàm chung `data.get`/`data.post` + MCP `/mcp/thu-ky` (5 tool), n8n join `apps-api`, ADR-002; thử dev: import/publish OK, gọi tools-hub dev ra 401 đúng (token giả) – nhánh `claude/20261201-secretary-subworkflows`. Chờ: token thật, pha Google (mục 2–5, 7)
 - 2026-12-01 – dựng stack n8n + Postgres (DB n8n, secretary), deploy.sh, backup, ADR-001; đã thử trên VM 220 (thợ Code, PR nhánh `claude/20261201-n8n-stack`)
 - 2026-12-01 – tạo repo từ `infra/conventions/template/` (phiên hạ tầng, lô tổng quản) – khung trống, chờ thợ dựng

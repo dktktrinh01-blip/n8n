@@ -1,7 +1,7 @@
 # ADR-002 – Hàm chung `data.get` / `data.post` + MCP Server cho thư ký Claude
 
 - Ngày: 2026-12-01
-- Trạng thái: Đã chốt
+- Trạng thái: Đã chốt (bổ sung bởi ADR-003 – trường `by` = email người bấm)
 - Người quyết định: anh (chốt 01/12/2026 11:36); thợ Code VM 220 ghi (lô tổng quản, bước 8 – phần không cần Google)
 - Nguồn: `drafts` `apps/n8n/2026-12-01-secretary-workflows.md` (mục 1, 6), `assistant/secretary/2026-12-01-system-allocation.md`
   ("Cơ chế lấy dữ liệu"), `infra/conventions/DATA-API.md`
