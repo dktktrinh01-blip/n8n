@@ -1,0 +1,15 @@
+# Chỉ PROD (VM 230 apps-prod, /srv/n8n) – compose.yml + compose.prod.yml, deploy bằng deploy.sh (runner apps-prod, tag v*).
+# Biến bí mật trong /srv/n8n/.env (chmod 600, chỉ trên VM), KHÔNG commit.
+services:
+  n8n:
+    ports:
+      - "127.0.0.1:8083:5678"            # → sudo tailscale serve --bg --https=8448 http://127.0.0.1:8083
+    environment:
+      N8N_HOST: apps-prod.tail57f8f9.ts.net
+      WEBHOOK_URL: https://apps-prod.tail57f8f9.ts.net:8448/
+      N8N_EDITOR_BASE_URL: https://apps-prod.tail57f8f9.ts.net:8448/
+      N8N_LOG_LEVEL: warn
+    restart: always
+
+  postgres:
+    restart: always

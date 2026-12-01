@@ -1,17 +1,10 @@
-# Mẫu override DEV (VM 220). Không dùng ở prod.
-# Quy tắc: mọi cổng chỉ publish 127.0.0.1 (Docker vượt UFW). Ra tailnet: tailscale serve --bg --https=8448 http://127.0.0.1:8048
+# Chỉ DEV (VM 220) – Compose tự đọc file này. Không dùng ở prod.
+# Cổng chỉ 127.0.0.1 (Docker vượt UFW). Ra tailnet: tailscale serve --bg --https=8448 http://127.0.0.1:8048
 services:
-  app:
-    build:
-      target: dev
+  n8n:
     ports:
-      - "127.0.0.1:8048:8080"   # đổi 8048 theo REGISTRY.md; tailscale serve :8448 → đây
-    volumes:
-      - .:/app                  # code mount để sửa trực tiếp khi dev
+      - "127.0.0.1:8048:5678"
     environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
-      APP_URL: https://dev-lab.tail57f8f9.ts.net:8448
-
-  postgres:
-    ports: !reset []            # không publish DB (Compose GỘP danh sách – `[]` không xoá cổng của compose.yml); xem DB: docker compose exec postgres psql …
+      N8N_HOST: dev-lab.tail57f8f9.ts.net
+      WEBHOOK_URL: https://dev-lab.tail57f8f9.ts.net:8448/
+      N8N_EDITOR_BASE_URL: https://dev-lab.tail57f8f9.ts.net:8448/

@@ -1,0 +1,77 @@
+# n8n – cấu hình chung dev + prod (ADR-001). Biến ${...} lấy từ .env (không commit).
+# Dev VM 220: compose.yml + compose.override.yml (Compose tự đọc). Prod VM 230: COMPOSE_FILE=compose.yml:compose.prod.yml.
+# Network ngoài `secretary-db` phải có trước: `docker network create --internal secretary-db` (deploy.sh tự tạo).
+name: n8n
+
+services:
+  n8n:
+    image: n8nio/n8n:2.49.9            # GHIM bản (tag stable lúc 01/12/2026). Nâng bản = PR đổi dòng này
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Thiếu N8N_ENCRYPTION_KEY trong .env}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n            # chủ DB n8n, KHÔNG phải superuser
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?Thiếu N8N_DB_PASSWORD trong .env}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: https                # tailscale serve làm TLS
+      N8N_PROXY_HOPS: 1
+      N8N_DIAGNOSTICS_ENABLED: "false"   # tắt telemetry
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_HIRING_BANNER_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_RUNNERS_ENABLED: "true"
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: 336       # giờ (14 ngày)
+      # N8N_HOST / WEBHOOK_URL / N8N_EDITOR_BASE_URL: đặt trong compose.override.yml (dev) / compose.prod.yml (prod)
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      POSTGRES_USER: postgres            # superuser – chỉ dùng quản trị / backup, app KHÔNG dùng
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong .env}
+      # Dùng cho postgres/init/*.sh (chỉ chạy khi volume mới)
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:?}
+      SECRETARY_APP_PASSWORD: ${SECRETARY_APP_PASSWORD:?Thiếu SECRETARY_APP_PASSWORD trong .env}
+      SECRETARY_RO_PASSWORD: ${SECRETARY_RO_PASSWORD:?Thiếu SECRETARY_RO_PASSWORD trong .env}
+    volumes:
+      - n8n_pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      default: {}
+      secretary-db:
+        aliases: [pg-n8n]                # Tools Hub (VM 230) nối: host pg-n8n:5432, DB secretary
+    # KHÔNG publish cổng (dev lẫn prod). Xem DB: docker compose exec postgres psql -U postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+networks:
+  secretary-db:
+    name: secretary-db
+    external: true
+
+volumes:
+  n8n_data:
+  n8n_pgdata:
