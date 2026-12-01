@@ -9,7 +9,15 @@ services:
       WEBHOOK_URL: https://apps-prod.tail57f8f9.ts.net:8448/
       N8N_EDITOR_BASE_URL: https://apps-prod.tail57f8f9.ts.net:8448/
       N8N_LOG_LEVEL: warn
+    networks:
+      default: {}
+      apps-api: {}                       # gọi Data API nội bộ: clinic-admin-app:8080, tools-hub-app:8080 (ADR-002)
     restart: always
 
   postgres:
     restart: always
+
+networks:
+  apps-api:
+    name: apps-api
+    external: true                       # deploy.sh tạo nếu thiếu (docker network create apps-api)
