@@ -1,0 +1,12 @@
+# Deploy n8n lên VM 230 khi có tag v* (D3/D4, khuôn P10). Runner: forgejo-runner label apps-prod (host, user deploy-runner).
+# Workflow chỉ gọi script cố định trên máy prod; deploy.sh tự kiểm tag nằm trên main.
+name: deploy
+on:
+  push:
+    tags: ['v*']
+jobs:
+  deploy:
+    runs-on: apps-prod
+    steps:
+      - name: deploy.sh
+        run: /srv/n8n/deploy.sh "${{ github.ref_name }}"
